@@ -208,12 +208,18 @@ main {
   background: #000;
 }
 
-.video-wrap iframe {
+.video-wrap iframe,
+.video-wrap video {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   border: 0;
+}
+
+.video-wrap video {
+  object-fit: contain;
+  background: #000;
 }
 
 .movie-note {
@@ -298,26 +304,27 @@ main {
 <!-- 2026 additions: embedded YouTube selections -->
 <section aria-label="Recently added screenings">
 
-<!-- Added December 2026: title pending YouTube metadata -->
-<article class="movie-card" id="screening-KZ4V_cvLAP8">
+<!-- Falling Down (1993): direct Internet Archive MP4 replaces the prior YouTube screening -->
+<article class="movie-card" id="screening-falling-down">
   <div class="movie-head">
-    <div class="movie-pill"><span class="movie-dot"></span>New Addition • YouTube</div>
-    <h2 data-youtube-title="KZ4V_cvLAP8">New Screening — Title to Confirm</h2>
-    <div class="movie-meta">Watch the new selection directly on this page.</div>
+    <div class="movie-pill"><span class="movie-dot"></span>Drama • Thriller</div>
+    <h2>Falling Down (1993)</h2>
+    <div class="movie-meta">Michael Douglas • Directed by Joel Schumacher • Watch on this page</div>
   </div>
   <div class="video-wrap">
-    <iframe
-      src="https://www.youtube.com/embed/KZ4V_cvLAP8"
-      title="New Murden Cove Cinema screening — YouTube player"
-      loading="lazy"
-      referrerpolicy="strict-origin-when-cross-origin"
-      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-      allowfullscreen>
-    </iframe>
+    <video
+      controls
+      playsinline
+      preload="metadata"
+      aria-label="Falling Down (1993) — movie player">
+      <source src="https://ia800908.us.archive.org/0/items/falling-down-a-1-t-00/FALLING%20DOWN%20A1_t00.mp4" type="video/mp4">
+      Your browser does not support HTML5 video.
+      <a href="https://ia800908.us.archive.org/0/items/falling-down-a-1-t-00/FALLING%20DOWN%20A1_t00.mp4" target="_blank" rel="noopener noreferrer">Open the video directly</a>.
+    </video>
   </div>
   <div class="movie-note">
-    The newest addition to the Murden Cove screening room. The video's title will appear automatically if YouTube makes it available.
-    <div><a class="youtube-link" href="https://www.youtube.com/watch?v=KZ4V_cvLAP8" target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a></div>
+    Michael Douglas stars as a frustrated Los Angeles commuter whose day spirals into an increasingly volatile journey across the city.
+    <div><a class="youtube-link" href="https://ia800908.us.archive.org/0/items/falling-down-a-1-t-00/FALLING%20DOWN%20A1_t00.mp4" target="_blank" rel="noopener noreferrer">Open the video directly ↗</a></div>
   </div>
 </article>
 
