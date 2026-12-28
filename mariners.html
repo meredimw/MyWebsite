@@ -120,6 +120,7 @@
         <a href="https://www.mlb.com/mariners" target="_blank" rel="noopener noreferrer">Official Mariners</a>
         <a href="https://www.lookoutlanding.com/" target="_blank" rel="noopener noreferrer">Lookout Landing</a>
         <a href="#game-index">Browse the Games</a>
+        <a href="#batch3-section">Newest Replay</a>
         <a href="#batch2-section">72 New Replays</a>
       </nav>
     </header>
@@ -138,6 +139,7 @@
   "use strict";
   // Updated 2026-12-25 (second batch): 108 links supplied, 93 unique video IDs,
   // 21 already present, 72 new, 181 total unique video options.
+  // Updated 2026-12-28: added 7-kZOJRiwQM; now 182 unique videos, 175 entries.
   // Newly added videos are undated until verified; no guessed game metadata.
   // GAME DATA: Dated games are retained from the existing website.
   // Newly added video links with unverified dates remain in New Replays until identified.
@@ -3524,6 +3526,26 @@
     "original": false,
     "addedBatch": "2026-12-25-latest"
   }
+
+,{
+  "id": "7-kZOJRiwQM",
+  "date": null,
+  "type": "unknown",
+  "title": "New Mariners replay — December 28 addition (matchup to confirm)",
+  "meta": "Added December 28, 2026 • Matchup and game date not yet verified",
+  "score": [],
+  "stats": [],
+  "context": "A new replay for the Mariners archive. You can play it here or open the recording directly on YouTube. Its actual matchup and game date have not yet been verified.",
+  "videos": [
+    {
+      "id": "7-kZOJRiwQM",
+      "start": 0,
+      "label": "Newly added replay"
+    }
+  ],
+  "original": false,
+  "addedBatch": "2026-12-28"
+}
 ];
 
   // Video IDs are deduplicated. New links whose dates cannot be verified remain
@@ -3564,11 +3586,12 @@
     ['regular2025','2025 Regular Season'],
     ['postseason2025','2025 Postseason'],
     ['regular2026','2026 Regular Season'],
+    ['batch3','New Replay • December 28 Addition'],
     ['batch2','New Replays • December 25 Additions'],
     ['unknown','New Replays • Dates to Confirm']
   ];
   function groupFor(g){
-    if(!g.date)return g.addedBatch==='2026-12-25-latest'?'batch2':'unknown';
+    if(!g.date)return g.addedBatch==='2026-12-28'?'batch3':g.addedBatch==='2026-12-25-latest'?'batch2':'unknown';
     const year=Number(g.date.slice(0,4));
     if(year<2025)return 'classic';
     if(year===2025)return g.type==='postseason'?'postseason2025':'regular2025';
@@ -3595,7 +3618,7 @@
     }
     $('#indexList').innerHTML=output||'<div class="empty">No matching games. Try another search.</div>';
   }
-  function sectionHeader(text){const el=document.createElement('h2');el.className='section-header';el.textContent=text;if(text==='New Replays • December 25 Additions')el.id='batch2-section';return el;}
+  function sectionHeader(text){const el=document.createElement('h2');el.className='section-header';el.textContent=text;if(text==='New Replays • December 25 Additions')el.id='batch2-section';if(text==='New Replay • December 28 Addition')el.id='batch3-section';return el;}
   function makeCard(g){
     const card=document.createElement('article');card.className='game-card';card.id=gameKey(g);
     const video=g.videos.find(v=>v.id===currentPlayers.get(g.id))||g.videos[0];
