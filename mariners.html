@@ -74,6 +74,16 @@
     .stats b, .context b {color:#7fdbd1}
     .context {border-left:3px solid #269d97;background:rgba(27,156,146,.07);
       padding:12px 14px;border-radius:0 10px 10px 0;color:var(--muted);font-size:.9rem;line-height:1.48;margin:0 0 16px}
+    /* Personal viewing notes — future comments can use the same class. */
+    .mike-note {border-left:4px solid #60d4c9;background:rgba(27,156,146,.13);
+      border-radius:0 11px 11px 0;padding:13px 15px;margin:0 0 16px;
+      color:#edfafa;font-size:.94rem;line-height:1.5}
+    .mike-label {display:block;color:#94efe5;font-size:.77rem;letter-spacing:.095em;
+      text-transform:uppercase;font-weight:850;margin-bottom:4px}
+    .comment-spotlight {border-color:rgba(96,212,201,.5)}
+    .comment-spotlight h2 {font-size:1.08rem;line-height:1.4;margin:0 0 7px;text-transform:none;letter-spacing:0}
+    .comment-spotlight p {color:#dceae9;line-height:1.5;margin:8px 0 0}
+    .comment-spotlight .mike-label {margin-bottom:7px}
     .player {overflow:hidden;border-radius:12px;border:1px solid rgba(196,206,212,.24);background:#000;aspect-ratio:16/9;position:relative}
     .player iframe {width:100%;height:100%;border:0;display:block;background:#000}
     .play-cover {display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;
@@ -131,6 +141,13 @@
       <div id="indexList"></div>
     </section>
 
+    <section class="panel comment-spotlight" id="mike-commentary-spotlight" aria-label="Mike's Commentary for March 29, 2026">
+      <span class="mike-label">Mike's Commentary • March 29, 2026</span>
+      <h2>Guardians vs Mariners INTENSE Opening Series BATTLE 🔥 | March 29, 2026 Highlights</h2>
+      <p>Watch this one for a Hancock outing, and his top of the strike zone magic.</p>
+      <p class="small-note">This viewing note will also appear on the matching replay card when YouTube provides its video title.</p>
+    </section>
+
     <main class="games" id="gameCards" aria-live="polite"></main>
     <footer class="foot">An independent Mariners fan archive. Video ownership and playback restrictions belong to their respective uploaders and YouTube.<br>
       For best results, publish this HTML at an HTTPS web address; opening it directly as a local file may prevent YouTube playback.</footer>
@@ -140,6 +157,7 @@
   // Updated 2026-12-25 (second batch): 108 links supplied, 93 unique video IDs,
   // 21 already present, 72 new, 181 total unique video options.
   // Updated 2026-12-28: added 7-kZOJRiwQM; now 182 unique videos, 175 entries.
+  // Updated 2026-12-29: added Mike's Commentary for the March 29, 2026 Guardians game.
   // Newly added videos are undated until verified; no guessed game metadata.
   // GAME DATA: Dated games are retained from the existing website.
   // Newly added video links with unverified dates remain in New Replays until identified.
@@ -3552,6 +3570,16 @@
   // in the Date to Confirm section rather than being assigned speculative dates.
   const KNOWN_ALCS_2025 = {1:'2025-10-12',2:'2025-10-13',3:'2025-10-15',4:'2025-10-16',5:'2025-10-17',6:'2025-10-19',7:'2025-10-20'};
   const KNOWN_ALDS_2025 = {5:'2025-10-10'};
+  // Mike's own viewing commentary: preserved independently of YouTube metadata.
+  // When another movie/game is watched, add another entry here or in a game's data.
+  const MIKE_HANCOCK_COMMENT = 'Watch this one for a Hancock outing, and his top of the strike zone magic.';
+  function isHancockReplay(g) {
+    const title=String(g.title||'').toLowerCase();
+    const teams=/(guardians|cleveland)/.test(title) && /(mariners|seattle)/.test(title);
+    const date= g.date==='2026-03-29' || /march\s+29(?:st)?,?\s+2026/.test(title) ||
+      /(?:3\/29\/26|3\/29\/2026|2026[-/.]03[-/.]29)/.test(title);
+    return teams && date;
+  }
   const games = structuredClone(ORIGINAL_GAMES);
   const $ = (s)=>document.querySelector(s);
   const escapeText = (s)=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
@@ -3601,7 +3629,7 @@
   function ordered() {
     const groups=Object.fromEntries(GROUPS.map(([key])=>[key,[]]));
     games.forEach(g=>{
-      if(!query || [g.title,g.meta,g.date,dateText(g.date),...g.videos.map(v=>v.id)].join(' ').toLowerCase().includes(query))groups[groupFor(g)].push(g);
+      if(!query || [g.title,g.meta,g.date,dateText(g.date),isHancockReplay(g)?MIKE_HANCOCK_COMMENT:'',...g.videos.map(v=>v.id)].join(' ').toLowerCase().includes(query))groups[groupFor(g)].push(g);
     });
     const sorter=(a,b)=>(a.date||'9999').localeCompare(b.date||'9999')||a.title.localeCompare(b.title);
     Object.values(groups).forEach(a=>a.sort(sorter));
@@ -3626,10 +3654,11 @@
     // The existing author's original HTML text (bold emphasis only) is preserved verbatim.
     const stats=g.stats.length?`<ul class="stats">${g.stats.map(s=>'<li>'+s+'</li>').join('')}</ul>`:'';
     const context=g.context?`<div class="context">${g.context}</div>`:'';
+    const mikeComment=isHancockReplay(g)?`<aside class="mike-note"><span class="mike-label">Mike's Commentary</span>${escapeText(MIKE_HANCOCK_COMMENT)}</aside>`:'';
     const pending=!g.date?`<p class="pending-note">This replay has an in-page YouTube player, but its matchup and game date have not been independently verified. The site attempts to retrieve its video title when YouTube permits. Video ID: <code>${escapeText(g.id)}</code>.</p>`:'';
     const videoButtons=g.videos.length>1?g.videos.map((v,i)=>`<button class="btn-small ${video.id===v.id?'current':''}" data-select="${v.id}" type="button">${escapeText(v.label||'Replay '+(i+1))}</button>`).join(''):'';
     const jump=video.jump>0?`<button class="btn-small" data-jump="${video.jump}" type="button">Jump to ${Math.floor(video.jump/3600)?Math.floor(video.jump/3600)+':':''}${String(Math.floor(video.jump/60)%60).padStart(2,'0')}:${String(video.jump%60).padStart(2,'0')}</button>`:'';
-    card.innerHTML=`<div class="game-head"><div><div class="game-title">${escapeText(g.title)}</div><div class="game-date">${escapeText(g.date?dateText(g.date)+' • '+(g.type==='postseason'?'Postseason':'Regular Season'):'Date not verified • Game replay')}</div></div><span class="tag">${g.type==='postseason'?'Postseason':g.type==='unknown'?'Replay • Unverified':'Full Game'}</span></div>${scores}${stats}${context}${pending}<div class="player" id="player-${g.id}"></div><div class="vid-toolbar">${videoButtons}${jump}<a class="ytlink" href="https://www.youtube.com/watch?v=${video.id}${(video.jump||video.start)?'&t='+(video.jump||video.start)+'s':''}" target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a></div><p class="small-note">Click Play to watch here. If YouTube prohibits embedding or your browser blocks the player, use “Watch on YouTube.”</p>`;
+    card.innerHTML=`<div class="game-head"><div><div class="game-title">${escapeText(g.title)}</div><div class="game-date">${escapeText(g.date?dateText(g.date)+' • '+(g.type==='postseason'?'Postseason':'Regular Season'):'Date not verified • Game replay')}</div></div><span class="tag">${g.type==='postseason'?'Postseason':g.type==='unknown'?'Replay • Unverified':'Full Game'}</span></div>${scores}${stats}${context}${mikeComment}${pending}<div class="player" id="player-${g.id}"></div><div class="vid-toolbar">${videoButtons}${jump}<a class="ytlink" href="https://www.youtube.com/watch?v=${video.id}${(video.jump||video.start)?'&t='+(video.jump||video.start)+'s':''}" target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a></div><p class="small-note">Click Play to watch here. If YouTube prohibits embedding or your browser blocks the player, use “Watch on YouTube.”</p>`;
     const player=card.querySelector('.player'); renderPlayer(player,video,g);
     card.querySelectorAll('[data-select]').forEach(btn=>btn.addEventListener('click',()=>{currentPlayers.set(g.id,btn.dataset.select);render();document.getElementById(gameKey(g))?.scrollIntoView({block:'start'});}));
     card.querySelectorAll('[data-jump]').forEach(btn=>btn.addEventListener('click',()=>{
@@ -3650,11 +3679,18 @@
     f.src=`https://www.youtube.com/embed/${video.id}?rel=0&playsinline=1&autoplay=1${start?'&start='+start:''}`;
     el.replaceChildren(f);
   }
+  function syncMikeSpotlight() {
+    const spotlight=document.getElementById('mike-commentary-spotlight');
+    const matched=games.find(isHancockReplay);
+    // Keep the note accessible if the metadata match isn't available (or is filtered out).
+    spotlight.hidden=Boolean(matched && document.getElementById(gameKey(matched)));
+  }
   function render(){
     const groups=ordered();makeIndex(groups);const parent=$('#gameCards');parent.replaceChildren();
     const names=GROUPS;
     for(const [type,label] of names){if(!groups[type].length)continue;parent.append(sectionHeader(label));groups[type].forEach(g=>parent.append(makeCard(g)));}
     $('#gameCount').textContent=`${games.length} Games • ${games.reduce((n,g)=>n+g.videos.length,0)} Videos`;
+    syncMikeSpotlight();
   }
   $('#search').addEventListener('input',e=>{query=e.target.value.trim().toLowerCase();render();});
   render();
